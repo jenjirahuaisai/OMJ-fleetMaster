@@ -1,4 +1,8 @@
 package com.nhlstenden.fleetmaster.fleet.entity;
 
-public enum MaintenanceResult {
+public enum MaintenanceResult
+{
+    PASSED,
+    FAILED,
+    REPAIRED
 }
