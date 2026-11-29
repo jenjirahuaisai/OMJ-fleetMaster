@@ -1,25 +1,28 @@
-import { useState } from 'react';
 import { Route, Routes } from 'react-router';
+import RequireAuth from './auth/RequireAuth';
+import RequireRole from './auth/RequireRole';
 import AppLayout from './layout/AppLayout';
-import PlaceholderPage from './pages/PlaceholderPage';
+import LoginPage from './pages/LoginPage';
 import NotFoundPage from './pages/NotFoundPage';
-import type { Role } from './navigation';
+import PlaceholderPage from './pages/PlaceholderPage';
 
 export default function App() {
-  // TEMPORARY: replaced by the role from the JWT in part 2
-  const [role, setRole] = useState<Role>('PLANNER');
-
   return (
-      <Routes>
-        <Route element={<AppLayout role={role} onRoleChange={setRole} />}>
+    <Routes>
+      <Route path="/login" element={<LoginPage />} />
+
+      {/* Everything below needs a logged-in user */}
+      <Route element={<RequireAuth />}>
+        <Route element={<AppLayout />}>
           <Route index element={<PlaceholderPage title="Dashboard" owner="Member 4" />} />
-          <Route path="vehicles" element={<PlaceholderPage title="Vehicles" owner="Member 2" />} />
-          <Route path="orders" element={<PlaceholderPage title="Transport orders" owner="Member 3" />} />
-          <Route path="my-orders" element={<PlaceholderPage title="My orders" owner="Member 3" />} />
-          <Route path="users" element={<PlaceholderPage title="Users" owner="Member 1" />} />
-          <Route path="licence" element={<PlaceholderPage title="Licence & invoices" owner="Member 4" />} />
+          <Route path="vehicles" element={<RequireRole path="/vehicles"><PlaceholderPage title="Vehicles" owner="Member 2" /></RequireRole>} />
+          <Route path="orders" element={<RequireRole path="/orders"><PlaceholderPage title="Transport orders" owner="Member 3" /></RequireRole>} />
+          <Route path="my-orders" element={<RequireRole path="/my-orders"><PlaceholderPage title="My orders" owner="Member 3" /></RequireRole>} />
+          <Route path="users" element={<RequireRole path="/users"><PlaceholderPage title="Users" owner="Member 1" /></RequireRole>} />
+          <Route path="licence" element={<RequireRole path="/licence"><PlaceholderPage title="Licence & invoices" owner="Member 4" /></RequireRole>} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
-      </Routes>
+      </Route>
+    </Routes>
   );
 }

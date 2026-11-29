@@ -14,3 +14,19 @@ body { margin: 0; }
 .sidebar a.active { background: #dbeafe; color: #1e3a5f; font-weight: 600; }
 
 .content { padding: 24px; }
+.user-info { display: flex; align-items: center; gap: 12px; font-size: 14px; }
+button { padding: 6px 12px; border: 1px solid #1e3a5f; border-radius: 6px; background: white;
+         color: #1e3a5f; cursor: pointer; }
+button:disabled { opacity: 0.6; cursor: default; }
+
+.login-page { min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+.login-card { width: 360px; display: flex; flex-direction: column; gap: 12px; padding: 24px;
+              background: white; border-radius: 8px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1); }
+.login-card h1 { margin: 0 0 8px; color: #1e3a5f; }
+.login-card label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.login-card input { padding: 8px; border: 1px solid #d1d5db; border-radius: 6px; font: inherit; }
+.login-card button[type='submit'] { background: #1e3a5f; color: white; }
+.error { margin: 0; color: #b91c1c; font-size: 14px; }
+.test-login { margin-top: 8px; padding-top: 12px; border-top: 1px solid #e5e7eb; display: flex;
+              flex-wrap: wrap; gap: 6px; font-size: 13px; }
+.test-login p { width: 100%; margin: 0; color: #6b7280; }
