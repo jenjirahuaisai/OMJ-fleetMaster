@@ -33,3 +33,13 @@ springdoc:
     path: /v3/api-docs
   swagger-ui:
     path: /swagger-ui.html
+
+fleetmaster:
+  security:
+    # Override JWT_SECRET outside development. HS256 requires at least 32 bytes.
+    jwt-secret: ${JWT_SECRET:fleetmaster-development-secret-change-me}
+    jwt-issuer: ${JWT_ISSUER:fleetmaster-api}
+    access-token-minutes: ${JWT_ACCESS_TOKEN_MINUTES:60}
+    verification-token-hours: ${VERIFICATION_TOKEN_HOURS:24}
+    max-login-attempts: ${MAX_LOGIN_ATTEMPTS:3}
+    login-block-minutes: ${LOGIN_BLOCK_MINUTES:15}

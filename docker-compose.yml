@@ -46,6 +46,7 @@ services:
       DB_PASSWORD: api_dev_password
       FLYWAY_USER: flyway_migrator
       FLYWAY_PASSWORD: flyway_dev_password
+      JWT_SECRET: fleetmaster-development-secret-change-me
       TZ: Europe/Amsterdam
     ports:
       - "8080:8080"

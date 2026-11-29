@@ -56,12 +56,25 @@ Database (DBeaver or DataGrip):
 
 ## Demo of the full use case
 
-1. Register a company and verify it (<where the email can be seen>).
+1. Register a company with `POST /api/v1/auth/register`. In development, the verification link is written to the API/Docker log; open it to activate the account.
 2. Planner: add a vehicle and a maintenance record, create an order.
 3. Refrigerated order on a normal vehicle: expect a rejection.
 4. Driver: record departure, stopover and arrival. The order becomes completed.
 5. Administrator: view licence and invoices. An overdue invoice makes the account read-only.
 6. Invitation: the invited company activates a paid licence. Both companies get the discount.
+
+## Accounts and security API
+
+The Swagger page contains request schemas and lets you exercise the full flow.
+
+| Method | Endpoint | Access | Purpose |
+|---|---|---|---|
+| `POST` | `/api/v1/auth/register` | Public | Register a company and its administrator |
+| `GET` | `/api/v1/auth/verify?token=...` | Public | Activate the company account from the logged verification link |
+| `POST` | `/api/v1/auth/login` | Public | Receive a signed JWT bearer token |
+| `GET` | `/api/v1/auth/me` | Bearer token | Read the signed-in user's profile |
+
+Passwords are BCrypt-hashed. Verification tokens are random, expire after 24 hours, are single-use, and only their SHA-256 hashes are stored. Three consecutive bad passwords block an account for 15 minutes. JWTs expire after 60 minutes and carry the user's company and role for downstream authorization. These values can be changed with the environment variables documented in `application.yaml`.
 
 ## Documentation
 
