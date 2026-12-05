@@ -55,9 +55,9 @@ Database (DBeaver or DataGrip, host `localhost`, port `3307`):
 
 | Account | Password | Role |
 |---|---|---|
-| `junior_user` | <...> | Junior: basic information only (companies, registered vehicles, simple order status) |
-| `mid_user` | <...> | Mid-level: limited changes to operational data (e.g. vehicle status), no financial data |
-| `senior_user` | <...> | Senior: all data, including licences, invoices and full history |
+| `junior_user` | `junior_dev_password` | Junior: basic company and vehicle info (views only) |
+| `mid_user` | `mid_dev_password` | Mid-level: junior views + maintenance status, may change vehicle status only |
+| `senior_user` | `senior_dev_password` | Senior: all data incl. licences and invoices, no DDL |
 | `api_user_account` | `api_dev_password` | API: only the rights the API needs (DML on non-sensitive tables; sensitive data via views and procedures; no DDL, no root) |
 | `flyway_migrator` | `flyway_dev_password` | Runs the Flyway migrations at API startup only (DDL rights on `fleetmaster`, nothing else) |
 | `root` | `root_dev_password` | Administrator (setup only, never used by the API) |
