@@ -1,5 +1,6 @@
 package com.nhlstenden.fleetmaster.common.error;
 
+import com.nhlstenden.fleetmaster.account.AccountException;
 import com.nhlstenden.fleetmaster.common.exception.BadRequestException;
 import com.nhlstenden.fleetmaster.common.exception.ConflictException;
 import com.nhlstenden.fleetmaster.common.exception.NotFoundException;
@@ -77,6 +78,13 @@ public class GlobalExceptionHandler
     public ResponseEntity<ApiError> handleBadRequest(BadRequestException ex, HttpServletRequest request)
     {
         return build(HttpStatus.BAD_REQUEST, ex.getMessage(), request);
+    }
+
+    // Accounts (login, register, verify): the exception carries its own status (401, 403, 409, 423, …)
+    @ExceptionHandler(AccountException.class)
+    public ResponseEntity<ApiError> handleAccount(AccountException ex, HttpServletRequest request)
+    {
+        return build(ex.getStatus(), ex.getMessage(), request);
     }
 
     // ---- 403 / 404 / 405 / 409 / 415 ----
