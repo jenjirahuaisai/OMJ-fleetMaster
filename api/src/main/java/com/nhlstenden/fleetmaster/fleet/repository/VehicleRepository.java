@@ -32,4 +32,6 @@ public interface VehicleRepository extends Repository<Vehicle, Integer>
     boolean existsByLicencePlate(String licencePlate);
 
     boolean existsByLicencePlateAndIdNot(String licencePlate, Integer id);
+
+    boolean existsByIdAndCompanyId(Integer id, Integer companyId);
 }
