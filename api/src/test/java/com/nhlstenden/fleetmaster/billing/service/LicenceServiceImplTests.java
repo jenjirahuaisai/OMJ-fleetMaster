@@ -1,0 +1,105 @@
+package com.nhlstenden.fleetmaster.billing.service;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.when;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.Optional;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import com.nhlstenden.fleetmaster.billing.dto.LicenceResponse;
+import com.nhlstenden.fleetmaster.billing.entity.ActiveLicence;
+import com.nhlstenden.fleetmaster.billing.repository.ActiveLicenceRepository;
+import com.nhlstenden.fleetmaster.common.exception.ConflictException;
+import com.nhlstenden.fleetmaster.common.exception.NotFoundException;
+
+// Unit tests: the repository is a Mockito mock, so no database is needed.
+@ExtendWith(MockitoExtension.class)
+class LicenceServiceImplTests
+{
+    private static final int COMPANY_ID = 1;
+
+    @Mock
+    private ActiveLicenceRepository activeLicences;
+
+    @InjectMocks
+    private LicenceServiceImpl licenceService;
+
+    // Basic: max 5 vehicles, 10 drivers, 50 active orders
+    private ActiveLicence basicLicence()
+    {
+        return new ActiveLicence(COMPANY_ID, 10, "BASIC", "Basic", new BigDecimal("49.00"),
+                5, 10, 50, LocalDate.of(2026, 12, 1), null, false, null, null);
+    }
+
+    @Test
+    void getActiveLicenceReturnsTheCompanysLicence()
+    {
+        when(this.activeLicences.findById(COMPANY_ID)).thenReturn(Optional.of(basicLicence()));
+
+        LicenceResponse response = this.licenceService.getActiveLicence(COMPANY_ID);
+
+        assertThat(response.levelCode()).isEqualTo("BASIC");
+        assertThat(response.maxVehicles()).isEqualTo(5);
+        assertThat(response.trial()).isFalse();
+    }
+
+    @Test
+    void getActiveLicenceWithoutLicenceThrowsNotFound()
+    {
+        when(this.activeLicences.findById(COMPANY_ID)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> this.licenceService.getActiveLicence(COMPANY_ID))
+                .isInstanceOf(NotFoundException.class)
+                .hasMessageContaining("no active licence");
+    }
+
+    @Test
+    void checkCanAddBelowTheLimitIsAllowed()
+    {
+        when(this.activeLicences.findById(COMPANY_ID)).thenReturn(Optional.of(basicLicence()));
+
+        assertThatCode(() -> this.licenceService.checkCanAdd(COMPANY_ID, LimitType.VEHICLES, 4))
+                .doesNotThrowAnyException();
+    }
+
+    @Test
+    void checkCanAddAtTheLimitThrowsConflict()
+    {
+        when(this.activeLicences.findById(COMPANY_ID)).thenReturn(Optional.of(basicLicence()));
+
+        assertThatThrownBy(() -> this.licenceService.checkCanAdd(COMPANY_ID, LimitType.VEHICLES, 5))
+                .isInstanceOf(ConflictException.class)
+                .hasMessageContaining("at most 5 vehicles");
+    }
+
+    @Test
+    void checkCanAddUsesTheLimitOfTheRequestedType()
+    {
+        when(this.activeLicences.findById(COMPANY_ID)).thenReturn(Optional.of(basicLicence()));
+
+        assertThatCode(() -> this.licenceService.checkCanAdd(COMPANY_ID, LimitType.DRIVERS, 9))
+                .doesNotThrowAnyException();
+        assertThatThrownBy(() -> this.licenceService.checkCanAdd(COMPANY_ID, LimitType.ACTIVE_ORDERS, 50))
+                .isInstanceOf(ConflictException.class)
+                .hasMessageContaining("at most 50 active transport orders");
+    }
+
+    @Test
+    void checkCanAddWithoutLicenceThrowsConflict()
+    {
+        when(this.activeLicences.findById(COMPANY_ID)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> this.licenceService.checkCanAdd(COMPANY_ID, LimitType.VEHICLES, 0))
+                .isInstanceOf(ConflictException.class)
+                .hasMessageContaining("no active licence");
+    }
+}
