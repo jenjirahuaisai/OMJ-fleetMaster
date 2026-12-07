@@ -1,6 +1,6 @@
 import type { Role } from '../navigation';
 
-// What the frontend reads from the token. Claim names must match what Member 1's API puts in the JWT.
+// What the rest of the app uses (unchanged shape, so other components keep working).
 export interface TokenClaims {
   sub: string;       // the user's email
   role: Role;
@@ -8,13 +8,24 @@ export interface TokenClaims {
   exp: number;       // expiry time, in seconds since 1970
 }
 
+// What the API's JwtService actually puts in the token.
+interface RawClaims {
+  sub: string;
+  roles?: Role[];
+  company_id?: number;
+  exp: number;
+}
+
 // Reads the payload (middle part) of a JWT. It does NOT check the signature:
 // only the API can do that, so the API stays responsible for security.
 export function decodeToken(token: string): TokenClaims | null {
   try {
     const payload = token.split('.')[1];
-    const json = atob(payload.replace(/-/g, '+').replace(/_/g, '/'));
-    return JSON.parse(json) as TokenClaims;
+    const raw = JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/'))) as RawClaims;
+    if (!raw.roles?.length || raw.company_id == null) {
+      return null;
+    }
+    return { sub: raw.sub, role: raw.roles[0], companyId: raw.company_id, exp: raw.exp };
   } catch {
     return null;
   }
@@ -22,19 +33,4 @@ export function decodeToken(token: string): TokenClaims | null {
 
 export function isExpired(claims: TokenClaims): boolean {
   return claims.exp * 1000 < Date.now();
-}
-
-// TEMPORARY until Member 1's POST /auth/login exists: an unsigned test token for one role.
-// The real API will reject it, so it only works for clicking through the shell.
-export function createTestToken(role: Role): string {
-  const encode = (value: object) =>
-    btoa(JSON.stringify(value)).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
-  const header = encode({ alg: 'none', typ: 'JWT' });
-  const payload = encode({
-    sub: `${role.toLowerCase()}@test.local`,
-    role,
-    companyId: 1,
-    exp: Math.floor(Date.now() / 1000) + 8 * 60 * 60, // valid for 8 hours
-  });
-  return `${header}.${payload}.`;
 }
