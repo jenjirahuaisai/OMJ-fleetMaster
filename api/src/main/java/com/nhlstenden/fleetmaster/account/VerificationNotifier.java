@@ -11,7 +11,7 @@ public class VerificationNotifier {
     private static final Logger log = LoggerFactory.getLogger(VerificationNotifier.class);
 
     public void send(String email, String rawToken) {
-        String link = UriComponentsBuilder.fromUriString("http://localhost:8080/api/v1/auth/verify")
+        String link = UriComponentsBuilder.fromUriString("http://localhost:8081/api/v1/auth/verify")
                 .queryParam("token", rawToken)
                 .build().toUriString();
         log.info("FleetMaster verification link for {}: {}", email, link);
