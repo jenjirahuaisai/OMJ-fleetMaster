@@ -1,0 +1,52 @@
+package com.nhlstenden.fleetmaster.billing.controller;
+
+import com.nhlstenden.fleetmaster.billing.dto.LicenceResponse;
+import com.nhlstenden.fleetmaster.billing.service.LicenceService;
+import com.nhlstenden.fleetmaster.common.security.CurrentUser;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.http.MediaType;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+/**
+ * The company's licence. Only the company administrator manages the licence (use case),
+ * and the company always comes from the JWT, never from the request.
+ */
+@RestController
+@RequestMapping(value = "/api/v1/licence",
+        produces = {MediaType.APPLICATION_JSON_VALUE, MediaType.APPLICATION_XML_VALUE})
+@Tag(name = "Licence", description = "Billing: licence level, limits, trial and discount of the company")
+public class LicenceController
+{
+    private static final String ADMIN = "hasRole('COMPANY_ADMIN')";
+
+    private final LicenceService licenceService;
+
+    public LicenceController(LicenceService licenceService)
+    {
+        this.licenceService = licenceService;
+    }
+
+    @GetMapping
+    @PreAuthorize(ADMIN)
+    @Operation(summary = "Get the company's current licence",
+            description = "Level, monthly price, limits for vehicles / drivers / active orders, "
+                    + "trial end date and a discount that is valid today.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "The current licence"),
+            @ApiResponse(responseCode = "401", description = "No token or an invalid token"),
+            @ApiResponse(responseCode = "403", description = "Only the company administrator may see the licence"),
+            @ApiResponse(responseCode = "404", description = "The company has no active licence (e.g. the trial has ended)")
+    })
+    public LicenceResponse getLicence(@AuthenticationPrincipal Jwt jwt)
+    {
+        return this.licenceService.getActiveLicence(CurrentUser.companyId(jwt));
+    }
+}
