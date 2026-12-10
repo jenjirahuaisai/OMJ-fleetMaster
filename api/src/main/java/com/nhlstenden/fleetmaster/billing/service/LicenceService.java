@@ -16,4 +16,10 @@ public interface LicenceService
      *                                             vehicleRepository.countByCompanyId(companyId));
      */
     void checkCanAdd(Integer companyId, LimitType type, long currentCount);
+
+    /**
+     * Gives a newly registered company its 90-day trial (BASIC limits).
+     * Call it inside the registration transaction: if it fails, the registration is rolled back.
+     */
+    void startTrial(Integer companyId);
 }

@@ -3,6 +3,7 @@ package com.nhlstenden.fleetmaster.billing.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
@@ -18,6 +19,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import com.nhlstenden.fleetmaster.billing.dto.LicenceResponse;
 import com.nhlstenden.fleetmaster.billing.entity.ActiveLicence;
 import com.nhlstenden.fleetmaster.billing.repository.ActiveLicenceRepository;
+import com.nhlstenden.fleetmaster.billing.repository.LicenceProcedures;
 import com.nhlstenden.fleetmaster.common.exception.ConflictException;
 import com.nhlstenden.fleetmaster.common.exception.NotFoundException;
 
@@ -29,6 +31,9 @@ class LicenceServiceImplTests
 
     @Mock
     private ActiveLicenceRepository activeLicences;
+
+    @Mock
+    private LicenceProcedures licenceProcedures;
 
     @InjectMocks
     private LicenceServiceImpl licenceService;
@@ -101,5 +106,13 @@ class LicenceServiceImplTests
         assertThatThrownBy(() -> this.licenceService.checkCanAdd(COMPANY_ID, LimitType.VEHICLES, 0))
                 .isInstanceOf(ConflictException.class)
                 .hasMessageContaining("no active licence");
+    }
+
+    @Test
+    void startTrialCallsTheStoredProcedureForThatCompany()
+    {
+        this.licenceService.startTrial(COMPANY_ID);
+
+        verify(this.licenceProcedures).startTrial(COMPANY_ID);
     }
 }

@@ -121,6 +121,18 @@ The primary key on `licence_discount.company_id` is the final safety net.
 
 **Tested:** normal activation (2 discounts), the same invitation twice (refused), an unpaid invited company (refused, nothing changed) and an inviter that already had a discount (1 discount). The locking can be shown with two DBeaver sessions: while one holds `SELECT ... FROM company WHERE company_id = 1 FOR UPDATE` in an open transaction, a `CALL` for an invitation of company 1 waits until the first session commits.
 
-## 7. Trigger
+## 7. Stored procedure: `sp_start_trial` (V405)
+
+Use case: *"new organisations start with a 90-day trial period"*. Registration (`AccountService.register`) calls
+`sp_start_trial(company_id)`, which adds an ACTIVE licence on the BASIC level with `is_trial = TRUE` and an end date
+90 days from today. It refuses a company that already has (or had) a licence, so a trial can never be repeated.
+
+**Transaction:** unlike the discount procedure, this one has **no own `START TRANSACTION`**. It runs *inside* the
+registration transaction that Spring started, because `JdbcTemplate` uses the same connection. Company, administrator,
+verification token and trial licence are therefore saved together or not at all: if the trial fails, the whole
+registration is rolled back and no company exists without a licence. A `START TRANSACTION` inside the procedure would
+have silently committed the half-finished registration first.
+
+## 8. Trigger
 
 The use case requires *"a trigger that automatically marks an order as completed when its arrival at the delivery location is recorded"*: `trg_order_completed`, part of the transport order tables (Member 3, V300+). To be documented here when it is merged.

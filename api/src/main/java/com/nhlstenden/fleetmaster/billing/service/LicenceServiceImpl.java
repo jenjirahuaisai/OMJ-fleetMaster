@@ -1,10 +1,12 @@
 package com.nhlstenden.fleetmaster.billing.service;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.nhlstenden.fleetmaster.billing.dto.LicenceResponse;
 import com.nhlstenden.fleetmaster.billing.entity.ActiveLicence;
 import com.nhlstenden.fleetmaster.billing.repository.ActiveLicenceRepository;
+import com.nhlstenden.fleetmaster.billing.repository.LicenceProcedures;
 import com.nhlstenden.fleetmaster.common.exception.ConflictException;
 import com.nhlstenden.fleetmaster.common.exception.NotFoundException;
 
@@ -12,10 +14,12 @@ import com.nhlstenden.fleetmaster.common.exception.NotFoundException;
 public class LicenceServiceImpl implements LicenceService
 {
     private final ActiveLicenceRepository activeLicences;
+    private final LicenceProcedures licenceProcedures;
 
-    public LicenceServiceImpl(ActiveLicenceRepository activeLicences)
+    public LicenceServiceImpl(ActiveLicenceRepository activeLicences, LicenceProcedures licenceProcedures)
     {
         this.activeLicences = activeLicences;
+        this.licenceProcedures = licenceProcedures;
     }
 
     @Override
@@ -40,5 +44,12 @@ public class LicenceServiceImpl implements LicenceService
                     + " licence allows at most " + max + " " + type.label()
                     + ". Upgrade your licence to add more.");
         }
+    }
+
+    @Override
+    @Transactional // joins the caller's transaction (registration); starts one if called on its own
+    public void startTrial(Integer companyId)
+    {
+        this.licenceProcedures.startTrial(companyId);
     }
 }

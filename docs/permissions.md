@@ -48,6 +48,7 @@ The use case requires that the API account *"has only the rights the API needs"*
 | `vehicle_type`, `maintenance_type`, `load_type` | SELECT | V200 | Lookup tables: the API shows them in lists but never changes them. |
 | `v_vehicle_maintenance_status` | SELECT | V200 | Current maintenance status per vehicle, derived by the view. |
 | `v_api_active_licence` | SELECT | V404 | A company's current licence and limits. Financial data: **only this view**, no rights on `company_licence`, `licence_level` or `licence_discount`. |
+| `sp_start_trial` | EXECUTE | V405 | Registration gives a new company its 90-day trial. The API has **no** INSERT on `company_licence`: the procedure decides the level, dates and that a company gets a trial only once. |
 | `sp_activate_invitation_discount` | EXECUTE | V402 | The only way the API can create a discount. The procedure checks every rule (see `integrity.md`). The API has **no** INSERT on `licence_discount`. |
 | `company` | SELECT, INSERT, UPDATE | V100 | Registration creates the company; email verification activates it. No DELETE: companies are deactivated, never removed. |
 | `app_role` | SELECT | V100 | Lookup: registration gives the new user the `COMPANY_ADMIN` role. |
