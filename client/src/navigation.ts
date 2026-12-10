@@ -17,4 +17,5 @@ export const menuItems: MenuItem[] = [
     { path: '/my-orders', label: 'My orders',          roles: ['DRIVER'] },
     { path: '/users',     label: 'Users',              roles: ['COMPANY_ADMIN'] },
     { path: '/licence',   label: 'Licence & invoices', roles: ['COMPANY_ADMIN'] },
+    { path: '/invitations', label: 'Invitations',      roles: ['COMPANY_ADMIN'] },
 ];
