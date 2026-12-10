@@ -49,6 +49,10 @@ The use case requires that the API account *"has only the rights the API needs"*
 | `v_vehicle_maintenance_status` | SELECT | V200 | Current maintenance status per vehicle, derived by the view. |
 | `v_api_active_licence` | SELECT | V404 | A company's current licence and limits. Financial data: **only this view**, no rights on `company_licence`, `licence_level` or `licence_discount`. |
 | `sp_start_trial` | EXECUTE | V405 | Registration gives a new company its 90-day trial. The API has **no** INSERT on `company_licence`: the procedure decides the level, dates and that a company gets a trial only once. |
+| `v_api_company_invitation` | SELECT | V406 | Invitations sent by or to a company, with the effective status (EXPIRED after 30 days). **No** rights on the table `company_invitation`. |
+| `sp_send_invitation`, `sp_accept_invitation` | EXECUTE | V406 | The only way the API can create or accept an invitation. The procedures check the rules (new organisations only, once per address, once per company, not expired; see `integrity.md` section 8). |
+| `v_api_licence_level` | SELECT | V407 | The price list for the "change level" screen. No rights on `licence_level` itself. |
+| `sp_change_licence_level` | EXECUTE | V407 | Upgrade, downgrade or trial to paid. The procedure checks the new level's limits against current usage (see `integrity.md` section 9). No INSERT/UPDATE on `company_licence`. |
 | `sp_activate_invitation_discount` | EXECUTE | V402 | The only way the API can create a discount. The procedure checks every rule (see `integrity.md`). The API has **no** INSERT on `licence_discount`. |
 | `company` | SELECT, INSERT, UPDATE | V100 | Registration creates the company; email verification activates it. No DELETE: companies are deactivated, never removed. |
 | `app_role` | SELECT | V100 | Lookup: registration gives the new user the `COMPANY_ADMIN` role. |
