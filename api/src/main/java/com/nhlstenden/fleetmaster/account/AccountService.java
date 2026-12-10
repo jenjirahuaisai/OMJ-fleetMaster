@@ -1,5 +1,6 @@
 package com.nhlstenden.fleetmaster.account;
 
+import com.nhlstenden.fleetmaster.billing.service.LicenceService;
 import com.nhlstenden.fleetmaster.config.SecurityProperties;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -25,12 +26,14 @@ public class AccountService {
     private final JwtService jwtService;
     private final VerificationNotifier notifier;
     private final SecurityProperties security;
+    private final LicenceService licenceService;
     private final SecureRandom secureRandom = new SecureRandom();
 
     public AccountService(CompanyRepository companies, UserAccountRepository users,
             AppRoleRepository roles, EmailVerificationTokenRepository verificationTokens,
             PasswordEncoder passwordEncoder, JwtService jwtService,
-            VerificationNotifier notifier, SecurityProperties security) {
+            VerificationNotifier notifier, SecurityProperties security,
+            LicenceService licenceService) {
         this.companies = companies;
         this.users = users;
         this.roles = roles;
@@ -39,6 +42,7 @@ public class AccountService {
         this.jwtService = jwtService;
         this.notifier = notifier;
         this.security = security;
+        this.licenceService = licenceService;
     }
 
     @Transactional
@@ -51,6 +55,9 @@ public class AccountService {
         AppRole adminRole = roles.findByCode("COMPANY_ADMIN")
                 .orElseThrow(() -> new IllegalStateException("COMPANY_ADMIN reference role is missing"));
         Company company = companies.save(new Company(request.companyName().trim(), email));
+        // Use case: new organisations start with a 90-day trial. Same transaction as the
+        // registration, so a company never exists without its trial (Member 4, billing).
+        licenceService.startTrial(company.getId());
         UserAccount admin = users.save(new UserAccount(email, passwordEncoder.encode(request.password()),
                 request.administratorName().trim(), company, adminRole));
 
