@@ -187,6 +187,34 @@ transaction (`LicenceServiceImpl.changeLevel` is deliberately not `@Transactiona
 after the licence change has been committed. *Decision:* if the discount fails, the paid licence must not be undone
 (the customer did pay); the error is logged and the activation can be repeated, because the invitation stays `ACCEPTED`.
 
-## 10. Trigger
+## 10. Transport orders and the route (V300)
 
-The use case requires *"a trigger that automatically marks an order as completed when its arrival at the delivery location is recorded"*: `trg_order_completed`, part of the transport order tables (Member 3, V300+). To be documented here when it is merged.
+| Rule | How | Where |
+|---|---|---|
+| Status has known values | `CHECK (status IN ('PLANNED','ASSIGNED','IN_TRANSIT','COMPLETED','CANCELLED'))` | V300 |
+| Weight is positive, delivery not before pickup, pickup and delivery differ | `CHECK` constraints | V300 |
+| An order on its way has a vehicle **and** a driver | `CHECK (status IN ('PLANNED','CANCELLED') OR (vehicle_id IS NOT NULL AND driver_user_id IS NOT NULL))` | V300 |
+| `completed_at` is set exactly when the order is COMPLETED | `CHECK ((status = 'COMPLETED') = (completed_at IS NOT NULL))` | V300 |
+| One departure and one arrival per order, any number of stopovers | Generated column `single_stop_key` (= stop type for DEPARTURE/ARRIVAL, NULL for STOPOVER) + `UNIQUE (order_id, single_stop_key)`; same idea as the one-active-licence rule (section 3) | V300 |
+| Orders and stops keep their history | All foreign keys `ON DELETE RESTRICT`; the API has no DELETE on orders and no UPDATE/DELETE on stops. A vehicle or driver with orders cannot be deleted. | V300, V302 |
+
+## 11. Triggers (V301)
+
+The use case requires *"a trigger that automatically marks an order as completed when its arrival at the delivery
+location is recorded"*. Triggers are used because these rules need **other tables**, which a `CHECK` cannot read,
+and they must hold however the data is changed (API, a senior employee in DBeaver, a script).
+
+| Trigger | When | What it does |
+|---|---|---|
+| `trg_stop_after_insert` | After a route stop is recorded | **DEPARTURE** → order `IN_TRANSIT`, vehicle `IN_USE`. **ARRIVAL** → order `COMPLETED` with `completed_at`, vehicle `AVAILABLE`. Runs in the same transaction as the insert: the stop and the status change are saved together or not at all. |
+| `trg_stop_before_insert` | Before a route stop is recorded | Only the order's own driver may record. DEPARTURE only on an `ASSIGNED` order; STOPOVER and ARRIVAL only while `IN_TRANSIT` (so never after completion). Locks the order row (`FOR UPDATE`), so two recordings at once are handled one after the other. |
+| `trg_order_before_insert`, `trg_order_before_update` | Before an order is saved | Through `sp_check_order_assignment`: vehicle, driver and warehouse belong to the order's company, the driver is an active `DRIVER`, the weight fits in the vehicle. The update trigger also refuses any change to a COMPLETED or CANCELLED order and moving an order to another company. |
+
+The shared checks are in one procedure (`sp_check_order_assignment`) so the INSERT and UPDATE triggers cannot drift
+apart. The API does the same checks first for friendly messages; the triggers are the safety net. A broken rule
+comes back as `SIGNAL SQLSTATE '45000'` with a readable message (409 in the API).
+
+**Tested** (MySQL 8, fresh database with all migrations): a vehicle, driver or warehouse of another company,
+a planner as driver, an overweight load, ASSIGNED without a driver, the same pickup and delivery address,
+arrival before departure, a second departure, the wrong driver, a stop after completion and a change to a completed
+order are all refused; departure → stopovers → arrival completes the order and frees the vehicle.

@@ -58,7 +58,10 @@ The use case requires that the API account *"has only the rights the API needs"*
 | `app_role` | SELECT | V100 | Lookup: registration gives the new user the `COMPANY_ADMIN` role. |
 | `user_account` | SELECT, INSERT, UPDATE | V100 | Registration, login, verification and the failed-login counter / temporary block. **Includes `password_hash`:** the API must read the hash to check a login and write it on registration. Only BCrypt hashes (cost 12) are stored, never the password, and a hash cannot be turned back into a password. No DELETE: accounts are deactivated. |
 | `email_verification_token` | SELECT, INSERT, UPDATE, DELETE | V100 | Create, look up and mark single-use verification tokens as used. Only a SHA-256 hash of each token is stored. |
-| `location`, `address` | *(none yet)* | | Added when the API starts using locations (warehouse filter) and addresses (orders). |
+| `transport_order` | SELECT, INSERT, UPDATE | V302 | Planners create and assign orders, warehouse registers loading. Operational data, so JPA like vehicles. **No DELETE:** an order is CANCELLED, never removed (history, licence limit). Rules across tables are checked by triggers (V301). |
+| `route_stop` | SELECT, INSERT | V302 | The driver records departure, stopovers and arrival. **Insert only:** recorded stops are history and cannot be changed or deleted. |
+| `address` | SELECT, INSERT | V302 | Pickup and delivery addresses of orders. No DELETE: one address can be used by several orders. |
+| `location` | SELECT | V302 | Warehouse filter: warehouse employees see orders at their own location. Locations are not managed through the API. |
 
 **What the API account cannot do** (tested in DBeaver):
 
@@ -82,7 +85,7 @@ The use case: internal employees *"only use management tools that are directly c
 |---|---|---|
 | `v_junior_companies` | SELECT | Company name, contact email, status, registration date. No licence or invoice data. |
 | `v_junior_vehicles` | SELECT | Licence plate, vehicle type, status and company name. No capacity history, no maintenance details. |
-| *order status view* | SELECT | Added when the transport order tables (Member 3, V300+) exist. |
+| `v_junior_order_status` | SELECT | V302: order number, company, customer, status, planned delivery and completion time. No addresses, weights, vehicles or drivers. |
 
 A junior has **no rights on any table**, only on these views, so it is impossible to see more columns than the view shows.
 
@@ -96,7 +99,8 @@ A junior has **no rights on any table**, only on these views, so it is impossibl
 | `v_vehicle_maintenance_status` | SELECT | Needed to decide on a vehicle's status (e.g. after a failed inspection). |
 | `vehicle` (columns `vehicle_id`, `company_id`, `licence_plate`, `status`) | SELECT | To find the vehicle in the `WHERE` clause of an update. |
 | `vehicle` (column `status` only) | UPDATE | **Column-level right:** "adjust vehicle status" and nothing else. Changing the licence plate or capacity is refused. |
-| *trip details* | UPDATE (specific columns) | Added together with the transport order tables (V300+). |
+| `v_mid_trip_details` | SELECT | V302: route (pickup and delivery city), vehicle, driver, number of recorded stops, last recorded time. |
+| `transport_order` (columns `planned_pickup_at`, `planned_delivery_at`) | UPDATE | **Column-level right:** "limited changes to trip details" = rescheduling a trip. Changing the customer, load, vehicle or status is refused. The triggers still check the change, and a completed order cannot be changed. |
 
 No right on any licence, invoice or discount table or view: *"no access to financial data"*.
 
