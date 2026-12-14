@@ -49,6 +49,8 @@ services:
       FLYWAY_USER: flyway_migrator
       FLYWAY_PASSWORD: flyway_dev_password
       TZ: Europe/Amsterdam
+      # Development only: also load the test data (db/testdata)
+      FLYWAY_LOCATIONS: classpath:db/migration,classpath:db/testdata
     ports:
       # API and Swagger on localhost:8081.
       # Host port 8081 (not 8080): the NHL Stenden Docker environment already uses 8080 (phpMyAdmin).

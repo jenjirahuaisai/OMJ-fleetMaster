@@ -44,13 +44,17 @@ Stop: `docker compose down`. Reset all data: `docker compose down -v`.
 
 Application (all passwords are test data):
 
-| Role | Email | Password |
-|---|---|---|
-| Company administrator | <...> | <...> |
-| Planner | <...> | <...> |
-| Driver | <...> | <...> |
-| Warehouse employee | <...> | <...> |
+All test users have the password **`Fleetmaster2026!`** (development only).
 
+| Role | Company | Email |
+|---|---|---|
+| Company administrator | Noord Transport BV (Professional) | `admin@noord.test` |
+| Planner | Noord Transport BV | `planner@noord.test` |
+| Driver | Noord Transport BV | `driver@noord.test` |
+| Driver | Noord Transport BV | `driver2@noord.test` |
+| Warehouse employee | Noord Transport BV (Depot Groningen) | `warehouse@noord.test` |
+| Company administrator | Zuid Logistiek BV (Basic trial) | `admin@zuid.test` |
+| Planner | Zuid Logistiek BV | `planner@zuid.test` |
 Database (DBeaver or DataGrip, host `localhost`, port `3307`):
 
 | Account | Password | Role |
