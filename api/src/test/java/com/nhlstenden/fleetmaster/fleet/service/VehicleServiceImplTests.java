@@ -8,9 +8,13 @@ import com.nhlstenden.fleetmaster.common.exception.ConflictException;
 import com.nhlstenden.fleetmaster.common.exception.NotFoundException;
 import com.nhlstenden.fleetmaster.common.repository.LoadTypeRepository;
 import com.nhlstenden.fleetmaster.fleet.dto.VehicleRequest;
+import com.nhlstenden.fleetmaster.fleet.dto.VehicleStatusRequest;
+import com.nhlstenden.fleetmaster.fleet.entity.Maintenance;
+import com.nhlstenden.fleetmaster.fleet.entity.MaintenanceResult;
 import com.nhlstenden.fleetmaster.fleet.entity.Vehicle;
 import com.nhlstenden.fleetmaster.fleet.entity.VehicleStatus;
 import com.nhlstenden.fleetmaster.fleet.entity.VehicleType;
+import com.nhlstenden.fleetmaster.fleet.repository.MaintenanceRepository;
 import com.nhlstenden.fleetmaster.fleet.repository.VehicleRepository;
 import com.nhlstenden.fleetmaster.fleet.repository.VehicleTypeRepository;
 import org.junit.jupiter.api.Test;
@@ -42,12 +46,30 @@ class VehicleServiceImplTests
     @Mock private VehicleTypeRepository vehicleTypes;
     @Mock private LoadTypeRepository loadTypes;
     @Mock private LicenceService licenceService;
+    @Mock private MaintenanceRepository maintenances;
 
     @InjectMocks private VehicleServiceImpl service;
 
     private static VehicleRequest request(String plate, Set<Integer> loadTypeIds)
     {
         return new VehicleRequest(plate, 1200, 2021, 2, null, loadTypeIds);
+    }
+
+    /** A vehicle of our company with id 1, returned by the repository. */
+    private Vehicle ownVehicle(VehicleStatus status)
+    {
+        Vehicle vehicle = new Vehicle(COMPANY, "AB-123-C", 1200, 2021, mock(VehicleType.class));
+        vehicle.setStatus(status);
+        when(this.vehicles.findByIdAndCompanyId(1, COMPANY)).thenReturn(Optional.of(vehicle));
+        return vehicle;
+    }
+
+    /** Makes the repository report this result as the vehicle's newest maintenance. */
+    private void lastMaintenanceIs(MaintenanceResult result)
+    {
+        Maintenance last = mock(Maintenance.class);
+        when(last.getResult()).thenReturn(result);
+        when(this.maintenances.findFirstByVehicle_IdOrderByPerformedOnDescIdDesc(1)).thenReturn(Optional.of(last));
     }
 
     @Test
@@ -122,6 +144,80 @@ class VehicleServiceImplTests
         assertThatThrownBy(() -> this.service.delete(COMPANY, 1))
                 .isInstanceOf(ConflictException.class);
         verify(this.vehicles, never()).delete(any());
+    }
+
+    // ---- Review PR #10, point 1: keep the maintenance history ----
+
+    @Test
+    void vehicleWithMaintenanceHistoryCannotBeDeleted()
+    {
+        ownVehicle(VehicleStatus.AVAILABLE);
+        when(this.maintenances.existsByVehicle_Id(1)).thenReturn(true);
+
+        assertThatThrownBy(() -> this.service.delete(COMPANY, 1))
+                .isInstanceOf(ConflictException.class)
+                .hasMessageContaining("OUT_OF_SERVICE");
+        verify(this.vehicles, never()).delete(any());
+    }
+
+    @Test
+    void vehicleWithoutMaintenanceHistoryCanBeDeleted()
+    {
+        Vehicle vehicle = ownVehicle(VehicleStatus.AVAILABLE);
+        when(this.maintenances.existsByVehicle_Id(1)).thenReturn(false);
+
+        this.service.delete(COMPANY, 1);
+
+        verify(this.vehicles).delete(vehicle);
+    }
+
+    // ---- Review PR #10, point 2: the safety rule cannot be skipped ----
+
+    @Test
+    void cannotSetAvailableWhileLastMaintenanceFailed()
+    {
+        Vehicle vehicle = ownVehicle(VehicleStatus.OUT_OF_SERVICE);
+        lastMaintenanceIs(MaintenanceResult.FAILED);
+
+        assertThatThrownBy(() -> this.service.changeStatus(COMPANY, 1,
+                new VehicleStatusRequest(VehicleStatus.AVAILABLE)))
+                .isInstanceOf(ConflictException.class)
+                .hasMessageContaining("PASSED or REPAIRED");
+        assertThat(vehicle.getStatus()).isEqualTo(VehicleStatus.OUT_OF_SERVICE);
+    }
+
+    @Test
+    void cannotSetInUseWhileLastMaintenanceFailed()
+    {
+        ownVehicle(VehicleStatus.OUT_OF_SERVICE);
+        lastMaintenanceIs(MaintenanceResult.FAILED);
+
+        assertThatThrownBy(() -> this.service.changeStatus(COMPANY, 1,
+                new VehicleStatusRequest(VehicleStatus.IN_USE)))
+                .isInstanceOf(ConflictException.class);
+    }
+
+    @Test
+    void canSetAvailableAgainAfterARepair()
+    {
+        Vehicle vehicle = ownVehicle(VehicleStatus.OUT_OF_SERVICE);
+        lastMaintenanceIs(MaintenanceResult.REPAIRED);
+
+        this.service.changeStatus(COMPANY, 1, new VehicleStatusRequest(VehicleStatus.AVAILABLE));
+
+        assertThat(vehicle.getStatus()).isEqualTo(VehicleStatus.AVAILABLE);
+    }
+
+    @Test
+    void maintenanceStatusIsAllowedAfterAFailure()
+    {
+        Vehicle vehicle = ownVehicle(VehicleStatus.OUT_OF_SERVICE);
+
+        this.service.changeStatus(COMPANY, 1, new VehicleStatusRequest(VehicleStatus.IN_MAINTENANCE));
+
+        assertThat(vehicle.getStatus()).isEqualTo(VehicleStatus.IN_MAINTENANCE);
+        // Not driving, so the last maintenance does not even need to be checked
+        verify(this.maintenances, never()).findFirstByVehicle_IdOrderByPerformedOnDescIdDesc(any());
     }
 
     @Test

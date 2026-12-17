@@ -11,9 +11,11 @@ import com.nhlstenden.fleetmaster.common.repository.LoadTypeRepository;
 import com.nhlstenden.fleetmaster.fleet.dto.VehicleRequest;
 import com.nhlstenden.fleetmaster.fleet.dto.VehicleResponse;
 import com.nhlstenden.fleetmaster.fleet.dto.VehicleStatusRequest;
+import com.nhlstenden.fleetmaster.fleet.entity.MaintenanceResult;
 import com.nhlstenden.fleetmaster.fleet.entity.Vehicle;
 import com.nhlstenden.fleetmaster.fleet.entity.VehicleStatus;
 import com.nhlstenden.fleetmaster.fleet.entity.VehicleType;
+import com.nhlstenden.fleetmaster.fleet.repository.MaintenanceRepository;
 import com.nhlstenden.fleetmaster.fleet.repository.VehicleRepository;
 import com.nhlstenden.fleetmaster.fleet.repository.VehicleTypeRepository;
 import org.springframework.data.domain.Page;
@@ -36,14 +38,17 @@ public class VehicleServiceImpl implements VehicleService
     private final VehicleTypeRepository vehicleTypes;
     private final LoadTypeRepository loadTypes;
     private final LicenceService licenceService;
+    private final MaintenanceRepository maintenances;
 
     public VehicleServiceImpl(VehicleRepository vehicles, VehicleTypeRepository vehicleTypes,
-                              LoadTypeRepository loadTypes, LicenceService licenceService)
+                              LoadTypeRepository loadTypes, LicenceService licenceService,
+                              MaintenanceRepository maintenances)
     {
         this.vehicles = vehicles;
         this.vehicleTypes = vehicleTypes;
         this.loadTypes = loadTypes;
         this.licenceService = licenceService;
+        this.maintenances = maintenances;
     }
 
     // ---- Read ----
@@ -120,7 +125,18 @@ public class VehicleServiceImpl implements VehicleService
     public VehicleResponse changeStatus(Integer companyId, Integer vehicleId, VehicleStatusRequest request)
     {
         Vehicle vehicle = findOwnVehicle(companyId, vehicleId);
-        vehicle.setStatus(request.status());
+        VehicleStatus newStatus = request.status();
+
+        // Safety rule: after a FAILED maintenance the vehicle may not drive again
+        // until a PASSED or REPAIRED record is added (IN_MAINTENANCE / OUT_OF_SERVICE stay allowed)
+        boolean mayDrive = newStatus == VehicleStatus.AVAILABLE || newStatus == VehicleStatus.IN_USE;
+        if (mayDrive && lastMaintenanceFailed(vehicleId))
+        {
+            throw new ConflictException("Vehicle " + vehicle.getLicencePlate()
+                    + " failed its last maintenance; add a PASSED or REPAIRED record first");
+        }
+
+        vehicle.setStatus(newStatus);
         return VehicleResponse.from(vehicle);
     }
 
@@ -132,6 +148,12 @@ public class VehicleServiceImpl implements VehicleService
         if (vehicle.getStatus() == VehicleStatus.IN_USE)
         {
             throw new ConflictException("Vehicle " + vehicle.getLicencePlate() + " is in use and cannot be deleted");
+        }
+        // V200 has ON DELETE CASCADE: deleting would also erase the inspection history
+        if (this.maintenances.existsByVehicle_Id(vehicleId))
+        {
+            throw new ConflictException("Vehicle " + vehicle.getLicencePlate()
+                    + " has maintenance history and cannot be deleted; set it OUT_OF_SERVICE instead");
         }
         this.vehicles.delete(vehicle);
     }
@@ -155,6 +177,13 @@ public class VehicleServiceImpl implements VehicleService
         // Another company's vehicle is "not found" (404), so we never reveal it exists
         return this.vehicles.findByIdAndCompanyId(vehicleId, companyId)
                 .orElseThrow(() -> new NotFoundException("Vehicle " + vehicleId + " not found"));
+    }
+
+    private boolean lastMaintenanceFailed(Integer vehicleId)
+    {
+        return this.maintenances.findFirstByVehicle_IdOrderByPerformedOnDescIdDesc(vehicleId)
+                .map(m -> m.getResult() == MaintenanceResult.FAILED)
+                .orElse(false); // no maintenance yet = nothing failed
     }
 
     private VehicleType findVehicleType(Integer vehicleTypeId)
