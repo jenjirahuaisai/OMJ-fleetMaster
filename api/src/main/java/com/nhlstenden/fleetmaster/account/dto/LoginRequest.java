@@ -1,4 +1,4 @@
-package com.nhlstenden.fleetmaster.account;
+package com.nhlstenden.fleetmaster.account.dto;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;

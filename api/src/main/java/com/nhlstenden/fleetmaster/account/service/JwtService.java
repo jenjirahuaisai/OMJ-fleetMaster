@@ -1,5 +1,6 @@
-package com.nhlstenden.fleetmaster.account;
+package com.nhlstenden.fleetmaster.account.service;
 
+import com.nhlstenden.fleetmaster.account.entity.UserAccount;
 import com.nhlstenden.fleetmaster.config.SecurityProperties;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;

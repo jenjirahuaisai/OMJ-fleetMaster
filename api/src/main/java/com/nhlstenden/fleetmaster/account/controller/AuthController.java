@@ -1,5 +1,10 @@
-package com.nhlstenden.fleetmaster.account;
+package com.nhlstenden.fleetmaster.account.controller;
 
+import com.nhlstenden.fleetmaster.account.dto.AuthResponse;
+import com.nhlstenden.fleetmaster.account.dto.LoginRequest;
+import com.nhlstenden.fleetmaster.account.dto.RegisterRequest;
+import com.nhlstenden.fleetmaster.account.dto.RegistrationResponse;
+import com.nhlstenden.fleetmaster.account.service.AccountService;
 import jakarta.validation.Valid;
 import java.net.URI;
 import java.security.Principal;

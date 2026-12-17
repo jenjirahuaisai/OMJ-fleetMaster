@@ -1,4 +1,4 @@
-package com.nhlstenden.fleetmaster.account;
+package com.nhlstenden.fleetmaster.account.exception;
 
 import org.springframework.http.HttpStatus;
 

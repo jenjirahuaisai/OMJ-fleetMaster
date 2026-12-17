@@ -1,4 +1,4 @@
-package com.nhlstenden.fleetmaster.account;
+package com.nhlstenden.fleetmaster.account.entity;
 
 import jakarta.persistence.*;
 import java.time.LocalDateTime;

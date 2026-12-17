@@ -1,4 +1,4 @@
-package com.nhlstenden.fleetmaster.account;
+package com.nhlstenden.fleetmaster.account.entity;
 
 public enum AccountStatus {
     PENDING_VERIFICATION,

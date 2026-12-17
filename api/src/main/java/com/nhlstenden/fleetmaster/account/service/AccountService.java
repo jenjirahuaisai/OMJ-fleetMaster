@@ -1,5 +1,15 @@
-package com.nhlstenden.fleetmaster.account;
+package com.nhlstenden.fleetmaster.account.service;
 
+import com.nhlstenden.fleetmaster.account.dto.AuthResponse;
+import com.nhlstenden.fleetmaster.account.dto.LoginRequest;
+import com.nhlstenden.fleetmaster.account.dto.RegisterRequest;
+import com.nhlstenden.fleetmaster.account.dto.RegistrationResponse;
+import com.nhlstenden.fleetmaster.account.entity.*;
+import com.nhlstenden.fleetmaster.account.exception.AccountException;
+import com.nhlstenden.fleetmaster.account.repository.AppRoleRepository;
+import com.nhlstenden.fleetmaster.account.repository.CompanyRepository;
+import com.nhlstenden.fleetmaster.account.repository.EmailVerificationTokenRepository;
+import com.nhlstenden.fleetmaster.account.repository.UserAccountRepository;
 import com.nhlstenden.fleetmaster.billing.service.LicenceService;
 import com.nhlstenden.fleetmaster.config.SecurityProperties;
 import java.nio.charset.StandardCharsets;
