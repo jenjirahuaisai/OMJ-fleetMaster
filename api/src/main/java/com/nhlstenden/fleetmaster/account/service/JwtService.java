@@ -2,9 +2,6 @@ package com.nhlstenden.fleetmaster.account.service;
 
 import com.nhlstenden.fleetmaster.account.entity.UserAccount;
 import com.nhlstenden.fleetmaster.config.SecurityProperties;
-import java.time.Instant;
-import java.time.temporal.ChronoUnit;
-import java.util.List;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
@@ -12,17 +9,24 @@ import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.stereotype.Service;
 
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
+
 @Service
-public class JwtService {
+public class JwtService
+{
     private final JwtEncoder encoder;
     private final SecurityProperties properties;
 
-    public JwtService(JwtEncoder encoder, SecurityProperties properties) {
+    public JwtService(JwtEncoder encoder, SecurityProperties properties)
+    {
         this.encoder = encoder;
         this.properties = properties;
     }
 
-    public String createAccessToken(UserAccount user) {
+    public String createAccessToken(UserAccount user)
+    {
         Instant issuedAt = Instant.now();
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .issuer(properties.jwtIssuer())

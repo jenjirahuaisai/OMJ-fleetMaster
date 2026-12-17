@@ -1,6 +1,7 @@
 package com.nhlstenden.fleetmaster.account.entity;
 
-public enum AccountStatus {
+public enum AccountStatus
+{
     PENDING_VERIFICATION,
     ACTIVE,
     DEACTIVATED

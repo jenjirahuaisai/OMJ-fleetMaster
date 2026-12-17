@@ -4,7 +4,11 @@ import com.nhlstenden.fleetmaster.account.dto.AuthResponse;
 import com.nhlstenden.fleetmaster.account.dto.LoginRequest;
 import com.nhlstenden.fleetmaster.account.dto.RegisterRequest;
 import com.nhlstenden.fleetmaster.account.dto.RegistrationResponse;
-import com.nhlstenden.fleetmaster.account.entity.*;
+import com.nhlstenden.fleetmaster.account.entity.AccountStatus;
+import com.nhlstenden.fleetmaster.account.entity.AppRole;
+import com.nhlstenden.fleetmaster.account.entity.Company;
+import com.nhlstenden.fleetmaster.account.entity.EmailVerificationToken;
+import com.nhlstenden.fleetmaster.account.entity.UserAccount;
 import com.nhlstenden.fleetmaster.account.exception.AccountException;
 import com.nhlstenden.fleetmaster.account.repository.AppRoleRepository;
 import com.nhlstenden.fleetmaster.account.repository.CompanyRepository;
@@ -12,6 +16,11 @@ import com.nhlstenden.fleetmaster.account.repository.EmailVerificationTokenRepos
 import com.nhlstenden.fleetmaster.account.repository.UserAccountRepository;
 import com.nhlstenden.fleetmaster.billing.service.LicenceService;
 import com.nhlstenden.fleetmaster.config.SecurityProperties;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -21,10 +30,6 @@ import java.time.ZoneOffset;
 import java.util.Base64;
 import java.util.HexFormat;
 import java.util.Locale;
-import org.springframework.http.HttpStatus;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class AccountServiceImpl implements AccountService
@@ -44,7 +49,8 @@ public class AccountServiceImpl implements AccountService
                               AppRoleRepository roles, EmailVerificationTokenRepository verificationTokens,
                               PasswordEncoder passwordEncoder, JwtService jwtService,
                               VerificationNotifier notifier, SecurityProperties security,
-                              LicenceService licenceService) {
+                              LicenceService licenceService)
+    {
         this.companies = companies;
         this.users = users;
         this.roles = roles;
@@ -58,9 +64,11 @@ public class AccountServiceImpl implements AccountService
 
     @Transactional
     @Override
-    public RegistrationResponse register(RegisterRequest request) {
+    public RegistrationResponse register(RegisterRequest request)
+    {
         String email = normalizeEmail(request.email());
-        if (users.existsByEmailIgnoreCase(email)) {
+        if (users.existsByEmailIgnoreCase(email))
+        {
             throw new AccountException(HttpStatus.CONFLICT, "An account with this email already exists");
         }
 
@@ -83,14 +91,17 @@ public class AccountServiceImpl implements AccountService
 
     @Transactional
     @Override
-    public void verifyEmail(String rawToken) {
-        if (rawToken == null || rawToken.isBlank()) {
+    public void verifyEmail(String rawToken)
+    {
+        if (rawToken == null || rawToken.isBlank())
+        {
             throw new AccountException(HttpStatus.BAD_REQUEST, "Verification token is required");
         }
         EmailVerificationToken token = verificationTokens.findByTokenHash(hash(rawToken))
                 .orElseThrow(() -> new AccountException(HttpStatus.BAD_REQUEST, "Verification token is invalid"));
         LocalDateTime now = now();
-        if (!token.isUsable(now)) {
+        if (!token.isUsable(now))
+        {
             throw new AccountException(HttpStatus.BAD_REQUEST, "Verification token is expired or already used");
         }
         UserAccount user = token.getUser();
@@ -101,19 +112,23 @@ public class AccountServiceImpl implements AccountService
 
     @Transactional(noRollbackFor = AccountException.class)
     @Override
-    public AuthResponse login(LoginRequest request) {
+    public AuthResponse login(LoginRequest request)
+    {
         UserAccount user = users.findByEmailIgnoreCase(normalizeEmail(request.email()))
                 .orElseThrow(() -> invalidCredentials());
         LocalDateTime now = now();
-        if (user.isBlocked(now)) {
+        if (user.isBlocked(now))
+        {
             throw new AccountException(HttpStatus.LOCKED, "Account is temporarily blocked; try again later");
         }
-        if (!passwordEncoder.matches(request.password(), user.getPasswordHash())) {
+        if (!passwordEncoder.matches(request.password(), user.getPasswordHash()))
+        {
             user.recordFailedLogin(security.maxLoginAttempts(), now.plusMinutes(security.loginBlockMinutes()));
             users.save(user);
             throw invalidCredentials();
         }
-        if (user.getStatus() != AccountStatus.ACTIVE || user.getCompany().getStatus() != AccountStatus.ACTIVE) {
+        if (user.getStatus() != AccountStatus.ACTIVE || user.getCompany().getStatus() != AccountStatus.ACTIVE)
+        {
             throw new AccountException(HttpStatus.FORBIDDEN, "Verify the account before signing in");
         }
         user.recordSuccessfulLogin();
@@ -124,37 +139,45 @@ public class AccountServiceImpl implements AccountService
 
     @Transactional(readOnly = true)
     @Override
-    public AuthResponse.UserProfile profile(String email) {
+    public AuthResponse.UserProfile profile(String email)
+    {
         return users.findByEmailIgnoreCase(normalizeEmail(email))
                 .map(AuthResponse.UserProfile::from)
                 .orElseThrow(() -> new AccountException(HttpStatus.NOT_FOUND, "Account not found"));
     }
 
-    private AccountException invalidCredentials() {
+    private AccountException invalidCredentials()
+    {
         return new AccountException(HttpStatus.UNAUTHORIZED, "Invalid email or password");
     }
 
-    private String newToken() {
+    private String newToken()
+    {
         byte[] bytes = new byte[32];
         secureRandom.nextBytes(bytes);
         return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
     }
 
-    private String hash(String value) {
-        try {
+    private String hash(String value)
+    {
+        try
+        {
             byte[] digest = MessageDigest.getInstance("SHA-256")
                     .digest(value.getBytes(StandardCharsets.UTF_8));
             return HexFormat.of().formatHex(digest);
-        } catch (NoSuchAlgorithmException impossible) {
+        } catch (NoSuchAlgorithmException impossible)
+        {
             throw new IllegalStateException("SHA-256 is unavailable", impossible);
         }
     }
 
-    private String normalizeEmail(String email) {
+    private String normalizeEmail(String email)
+    {
         return email.trim().toLowerCase(Locale.ROOT);
     }
 
-    private LocalDateTime now() {
+    private LocalDateTime now()
+    {
         return LocalDateTime.now(ZoneOffset.UTC);
     }
 }
