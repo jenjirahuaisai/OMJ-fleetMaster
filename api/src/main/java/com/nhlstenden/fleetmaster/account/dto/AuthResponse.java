@@ -1,10 +1,13 @@
-package com.nhlstenden.fleetmaster.account;
+package com.nhlstenden.fleetmaster.account.dto;
+
+import com.nhlstenden.fleetmaster.account.entity.UserAccount;
 
 public record AuthResponse(
         String accessToken,
         String tokenType,
         long expiresIn,
-        UserProfile user) {
+        UserProfile user)
+{
 
     public record UserProfile(
             Integer id,
@@ -12,9 +15,11 @@ public record AuthResponse(
             String fullName,
             String role,
             Integer companyId,
-            String companyName) {
+            String companyName)
+    {
 
-        static UserProfile from(UserAccount user) {
+        public static UserProfile from(UserAccount user)
+        {
             return new UserProfile(user.getId(), user.getEmail(), user.getFullName(),
                     user.getRole().getCode(), user.getCompany().getId(), user.getCompany().getName());
         }
