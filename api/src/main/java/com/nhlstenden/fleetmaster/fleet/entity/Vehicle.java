@@ -2,6 +2,7 @@ package com.nhlstenden.fleetmaster.fleet.entity;
 
 import com.nhlstenden.fleetmaster.common.entity.LoadType;
 import jakarta.persistence.*;
+import org.hibernate.annotations.BatchSize;
 
 import java.util.Collections;
 import java.util.HashSet;
@@ -39,6 +40,7 @@ public class Vehicle
     @Column(name = "home_location_id")
     private Integer homeLocationId;
 
+    @BatchSize(size = 50)
     @ManyToMany
     @JoinTable(
             name = "vehicle_load_type",

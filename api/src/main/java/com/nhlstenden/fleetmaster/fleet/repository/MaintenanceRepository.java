@@ -22,4 +22,11 @@ public interface MaintenanceRepository extends Repository<Maintenance, Integer>
 
     @EntityGraph(attributePaths = {"maintenanceType", "vehicle"})
     Optional<Maintenance> findByIdAndVehicle_CompanyId(Integer id, Integer companyId);
+
+    // ---- Business rules (review PR #10) ----
+    // Delete rule: a vehicle with maintenance history may not be deleted (history must be kept)
+    boolean existsByVehicle_Id(Integer vehicleId);
+
+    // Status rule: the newest maintenance decides if the vehicle may drive again
+    Optional<Maintenance> findFirstByVehicle_IdOrderByPerformedOnDescIdDesc(Integer vehicleId);
 }
