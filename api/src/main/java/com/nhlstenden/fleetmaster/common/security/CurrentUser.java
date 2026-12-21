@@ -19,4 +19,14 @@ public final class CurrentUser
         }
         return companyId.intValue();
     }
+
+    public static Integer userId(Jwt jwt)
+    {
+        Number userId = (jwt == null) ? null : jwt.getClaim("user_id");
+        if (userId == null)
+        {
+            throw new AccessDeniedException("The token has no user"); // → 403 via our handler
+        }
+        return userId.intValue();
+    }
 }

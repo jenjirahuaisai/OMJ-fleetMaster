@@ -33,6 +33,8 @@ public interface TransportOrderRepository extends Repository<TransportOrder, Int
     @EntityGraph(attributePaths = {"pickupAddress", "deliveryAddress", "loadType", "vehicle", "driver"})
     Page<TransportOrder> findAllByDriver_IdAndStatusIn(Integer driverId, Collection<OrderStatus> statuses,
                                                        Pageable pageable);
+    @EntityGraph(attributePaths = {"pickupAddress", "deliveryAddress", "loadType", "vehicle", "driver"})
+    Optional<TransportOrder> findByIdAndDriver_Id(Integer id, Integer driverId);
 
     // ---- Warehouse: orders loaded at his own location ----
     @EntityGraph(attributePaths = {"pickupAddress", "deliveryAddress", "loadType", "vehicle", "driver"})
