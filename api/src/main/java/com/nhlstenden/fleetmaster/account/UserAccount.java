@@ -41,6 +41,10 @@ public class UserAccount {
     @JoinColumn(name = "role_id", nullable = false)
     private AppRole role;
 
+    // The warehouse a WAREHOUSE employee works at (V2). Read-only here: set when the user is created.
+    @Column(name = "location_id", insertable = false, updatable = false)
+    private Integer locationId;
+
     protected UserAccount() {}
 
     public UserAccount(String email, String passwordHash, String fullName, Company company, AppRole role) {
@@ -60,6 +64,7 @@ public class UserAccount {
     public int getFailedLoginAttempts() { return failedLoginAttempts; }
     public Company getCompany() { return company; }
     public AppRole getRole() { return role; }
+    public Integer getLocationId() { return locationId; }
 
     public void activate(LocalDateTime now) {
         status = AccountStatus.ACTIVE;
