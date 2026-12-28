@@ -1,4 +1,4 @@
-package com.nhlstenden.fleetmaster.account;
+package com.nhlstenden.fleetmaster.account.dto;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -12,5 +12,6 @@ public record LoginRequest(
 
         @NotBlank(message = "password is required")
         @Size(max = 72, message = "password must be at most 72 characters")
-        String password) {
+        String password)
+{
 }

@@ -1,6 +1,6 @@
 package com.nhlstenden.fleetmaster.common.error;
 
-import com.nhlstenden.fleetmaster.account.AccountException;
+import com.nhlstenden.fleetmaster.account.exception.AccountException;
 import com.nhlstenden.fleetmaster.common.exception.BadRequestException;
 import com.nhlstenden.fleetmaster.common.exception.ConflictException;
 import com.nhlstenden.fleetmaster.common.exception.NotFoundException;

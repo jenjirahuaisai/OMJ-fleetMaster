@@ -1,4 +1,4 @@
-package com.nhlstenden.fleetmaster.account;
+package com.nhlstenden.fleetmaster.account.dto;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -20,5 +20,6 @@ public record RegisterRequest(
 
         @NotBlank(message = "password is required")
         @Size(min = 12, max = 72, message = "password must be 12 to 72 characters")
-        String password) {
+        String password)
+{
 }
