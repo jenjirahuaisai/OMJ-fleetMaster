@@ -1,6 +1,6 @@
 package com.nhlstenden.fleetmaster.order.entity;
 
-import com.nhlstenden.fleetmaster.account.UserAccount;
+import com.nhlstenden.fleetmaster.account.entity.UserAccount;
 import com.nhlstenden.fleetmaster.common.entity.Address;
 import jakarta.persistence.*;
 

@@ -1,8 +1,8 @@
 package com.nhlstenden.fleetmaster.order.service;
 
-import com.nhlstenden.fleetmaster.account.AccountStatus;
-import com.nhlstenden.fleetmaster.account.UserAccount;
-import com.nhlstenden.fleetmaster.account.UserAccountRepository;
+import com.nhlstenden.fleetmaster.account.entity.AccountStatus;
+import com.nhlstenden.fleetmaster.account.entity.UserAccount;
+import com.nhlstenden.fleetmaster.account.repository.UserAccountRepository;
 import com.nhlstenden.fleetmaster.billing.service.LicenceService;
 import com.nhlstenden.fleetmaster.billing.service.LimitType;
 import com.nhlstenden.fleetmaster.common.dto.PageResponse;

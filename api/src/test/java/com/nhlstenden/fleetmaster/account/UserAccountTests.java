@@ -3,6 +3,8 @@ package com.nhlstenden.fleetmaster.account;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.LocalDateTime;
+
+import com.nhlstenden.fleetmaster.account.entity.UserAccount;
 import org.junit.jupiter.api.Test;
 
 class UserAccountTests {

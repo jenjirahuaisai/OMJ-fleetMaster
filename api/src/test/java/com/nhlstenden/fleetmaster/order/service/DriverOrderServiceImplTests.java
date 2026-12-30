@@ -1,6 +1,6 @@
 package com.nhlstenden.fleetmaster.order.service;
 
-import com.nhlstenden.fleetmaster.account.UserAccount;
+import com.nhlstenden.fleetmaster.account.entity.UserAccount;
 import com.nhlstenden.fleetmaster.common.entity.Address;
 import com.nhlstenden.fleetmaster.common.entity.LoadType;
 import com.nhlstenden.fleetmaster.common.exception.ConflictException;

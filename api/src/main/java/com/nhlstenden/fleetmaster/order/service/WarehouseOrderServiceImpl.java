@@ -1,7 +1,7 @@
 package com.nhlstenden.fleetmaster.order.service;
 
-import com.nhlstenden.fleetmaster.account.UserAccount;
-import com.nhlstenden.fleetmaster.account.UserAccountRepository;
+import com.nhlstenden.fleetmaster.account.entity.UserAccount;
+import com.nhlstenden.fleetmaster.account.repository.UserAccountRepository;
 import com.nhlstenden.fleetmaster.common.dto.PageResponse;
 import com.nhlstenden.fleetmaster.common.exception.ConflictException;
 import com.nhlstenden.fleetmaster.common.exception.NotFoundException;
