@@ -13,7 +13,7 @@ spring:
     # Without its own url, Flyway reuses spring.datasource.url with these credentials.
     user: ${FLYWAY_USER:flyway_migrator}
     password: ${FLYWAY_PASSWORD:flyway_dev_password}
-    locations: classpath:db/migration
+    locations: ${FLYWAY_LOCATIONS:classpath:db/migration}
 
   jpa:
     # The API account has no DDL rights: the schema comes from Flyway (db/migration)
