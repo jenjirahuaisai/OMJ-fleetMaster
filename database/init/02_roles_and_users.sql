@@ -32,3 +32,14 @@ GRANT 'role_senior'    TO 'senior_user'@'%';
 
 -- MySQL roles are inactive until activated: activate them automatically at login.
 SET DEFAULT ROLE ALL TO 'junior_user'@'%', 'mid_user'@'%', 'senior_user'@'%';
+
+
+
+-- ---------- Backups (database/backup/backup.sh) ----------
+-- Can read everything but change nothing.
+CREATE USER IF NOT EXISTS 'backup_user'@'%' IDENTIFIED BY 'backup_dev_password';
+GRANT SELECT, SHOW VIEW, TRIGGER ON fleetmaster.* TO 'backup_user'@'%';
+-- SHOW GRANTS of the other accounts, so a backup also contains their rights
+GRANT SELECT ON mysql.* TO 'backup_user'@'%';
+-- RELOAD: FLUSH; REPLICATION CLIENT: binary log position; SHOW_ROUTINE: code of the procedures
+GRANT RELOAD, REPLICATION CLIENT, SHOW_ROUTINE ON *.* TO 'backup_user'@'%';

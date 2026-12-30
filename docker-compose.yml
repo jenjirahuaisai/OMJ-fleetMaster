@@ -60,6 +60,23 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+  # Daily full backup + hourly copy of the binary logs in ./backups (see docs/backup-recovery.md)
+  backup:
+    build: ./database/backup
+    entrypoint: [ "bash", "/scripts/backup.sh" ]
+    command: [ "loop" ]
+    environment:
+      MYSQL_PWD: backup_dev_password
+      TZ: Europe/Amsterdam
+    volumes:
+      - ./database/backup:/scripts:ro
+      - ./backups:/backups
+      - db_data:/var/lib/mysql:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
   client:
     build: ./client
     ports:

@@ -28,6 +28,7 @@ The rights themselves are in the code, so this document never drifts far from re
 | `junior_user` | Junior employee (DBeaver / DataGrip) | `role_junior` |
 | `mid_user` | Mid-level employee | `role_mid_level` (includes `role_junior`) |
 | `senior_user` | Senior employee | `role_senior` |
+| `backup_user` | The backup container | Reads `fleetmaster` and the accounts' rights (`mysql`); no INSERT, UPDATE, DELETE or DDL. |
 
 The passwords in the repository are **development values** for the local Docker setup only.
 
