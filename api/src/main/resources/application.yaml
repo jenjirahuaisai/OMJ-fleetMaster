@@ -50,3 +50,7 @@ fleetmaster:
     verification-token-hours: ${VERIFICATION_TOKEN_HOURS:24}
     max-login-attempts: ${MAX_LOGIN_ATTEMPTS:3}
     login-block-minutes: ${LOGIN_BLOCK_MINUTES:15}
+
+  geocoding:
+    # External API: PDOK Locatieserver (Dutch government, free, no key)
+    url: ${GEOCODING_URL:https://api.pdok.nl/bzk/locatieserver/search/v3_1}

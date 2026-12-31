@@ -1,6 +1,8 @@
 package com.nhlstenden.fleetmaster.common.entity;
 
 import jakarta.persistence.*;
+import com.nhlstenden.fleetmaster.common.geocoding.Coordinates;
+import java.math.BigDecimal;
 
 /** An address (table address, V2). Shared: used by orders now, by locations later. */
 @Entity
@@ -26,6 +28,13 @@ public class Address
 
     @Column(name = "country_code", nullable = false, length = 2)
     private String countryCode;
+
+    // Filled by the external PDOK service; NULL when PDOK does not know the address
+    @Column(name = "latitude", precision = 9, scale = 6)
+    private BigDecimal latitude;
+
+    @Column(name = "longitude", precision = 9, scale = 6)
+    private BigDecimal longitude;
 
     protected Address()
     {
@@ -69,5 +78,21 @@ public class Address
     public String getCountryCode()
     {
         return this.countryCode;
+    }
+
+    public void setCoordinates(Coordinates coordinates)
+    {
+        this.latitude = coordinates.latitude();
+        this.longitude = coordinates.longitude();
+    }
+
+    public BigDecimal getLatitude()
+    {
+        return this.latitude;
+    }
+
+    public BigDecimal getLongitude()
+    {
+        return this.longitude;
     }
 }

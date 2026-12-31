@@ -12,7 +12,7 @@ import com.nhlstenden.fleetmaster.common.entity.LoadType;
 import com.nhlstenden.fleetmaster.common.exception.BadRequestException;
 import com.nhlstenden.fleetmaster.common.exception.ConflictException;
 import com.nhlstenden.fleetmaster.common.exception.NotFoundException;
-import com.nhlstenden.fleetmaster.common.repository.AddressRepository;
+import com.nhlstenden.fleetmaster.common.service.AddressService;
 import com.nhlstenden.fleetmaster.common.repository.LoadTypeRepository;
 import com.nhlstenden.fleetmaster.common.repository.LocationRepository;
 import com.nhlstenden.fleetmaster.fleet.entity.Vehicle;
@@ -62,7 +62,7 @@ class OrderServiceImplTests
 
     @Mock private TransportOrderRepository orders;
     @Mock private RouteStopRepository stops;
-    @Mock private AddressRepository addresses;
+    @Mock private AddressService addresses;
     @Mock private LoadTypeRepository loadTypes;
     @Mock private LocationRepository locations;
     @Mock private VehicleRepository vehicles;

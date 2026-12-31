@@ -5,7 +5,7 @@ import com.nhlstenden.fleetmaster.common.entity.Address;
 import com.nhlstenden.fleetmaster.common.entity.LoadType;
 import com.nhlstenden.fleetmaster.common.exception.ConflictException;
 import com.nhlstenden.fleetmaster.common.exception.NotFoundException;
-import com.nhlstenden.fleetmaster.common.repository.AddressRepository;
+import com.nhlstenden.fleetmaster.common.service.AddressService;
 import com.nhlstenden.fleetmaster.fleet.entity.Vehicle;
 import com.nhlstenden.fleetmaster.order.dto.RouteStopRequest;
 import com.nhlstenden.fleetmaster.order.entity.OrderStatus;
@@ -47,7 +47,7 @@ class DriverOrderServiceImplTests
 
     @Mock private TransportOrderRepository orders;
     @Mock private RouteStopRepository stops;
-    @Mock private AddressRepository addresses;
+    @Mock private AddressService addresses;
     @Mock private EntityManager entityManager;
 
     @InjectMocks private DriverOrderServiceImpl service;

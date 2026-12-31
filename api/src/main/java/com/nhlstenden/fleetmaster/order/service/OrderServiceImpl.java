@@ -11,7 +11,7 @@ import com.nhlstenden.fleetmaster.common.entity.LoadType;
 import com.nhlstenden.fleetmaster.common.exception.BadRequestException;
 import com.nhlstenden.fleetmaster.common.exception.ConflictException;
 import com.nhlstenden.fleetmaster.common.exception.NotFoundException;
-import com.nhlstenden.fleetmaster.common.repository.AddressRepository;
+import com.nhlstenden.fleetmaster.common.service.AddressService;
 import com.nhlstenden.fleetmaster.common.repository.LoadTypeRepository;
 import com.nhlstenden.fleetmaster.common.repository.LocationRepository;
 import com.nhlstenden.fleetmaster.fleet.entity.Vehicle;
@@ -41,7 +41,7 @@ public class OrderServiceImpl implements OrderService
 
     private final TransportOrderRepository orders;
     private final RouteStopRepository stops;
-    private final AddressRepository addresses;
+    private final AddressService addresses;
     private final LoadTypeRepository loadTypes;
     private final LocationRepository locations;
     private final VehicleRepository vehicles;
@@ -49,7 +49,7 @@ public class OrderServiceImpl implements OrderService
     private final LicenceService licenceService;
 
     public OrderServiceImpl(TransportOrderRepository orders, RouteStopRepository stops,
-                            AddressRepository addresses, LoadTypeRepository loadTypes,
+                            AddressService addresses, LoadTypeRepository loadTypes,
                             LocationRepository locations, VehicleRepository vehicles,
                             UserAccountRepository users, LicenceService licenceService)
     {

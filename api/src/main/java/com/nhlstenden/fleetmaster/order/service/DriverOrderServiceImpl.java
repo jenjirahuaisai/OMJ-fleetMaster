@@ -4,7 +4,7 @@ import com.nhlstenden.fleetmaster.common.dto.PageResponse;
 import com.nhlstenden.fleetmaster.common.entity.Address;
 import com.nhlstenden.fleetmaster.common.exception.ConflictException;
 import com.nhlstenden.fleetmaster.common.exception.NotFoundException;
-import com.nhlstenden.fleetmaster.common.repository.AddressRepository;
+import com.nhlstenden.fleetmaster.common.service.AddressService;
 import com.nhlstenden.fleetmaster.order.dto.OrderResponse;
 import com.nhlstenden.fleetmaster.order.dto.RouteStopRequest;
 import com.nhlstenden.fleetmaster.order.entity.OrderStatus;
@@ -37,11 +37,11 @@ public class DriverOrderServiceImpl implements DriverOrderService
 
     private final TransportOrderRepository orders;
     private final RouteStopRepository stops;
-    private final AddressRepository addresses;
+    private final AddressService addresses;
     private final EntityManager entityManager;
 
     public DriverOrderServiceImpl(TransportOrderRepository orders, RouteStopRepository stops,
-                                  AddressRepository addresses, EntityManager entityManager)
+                                  AddressService addresses, EntityManager entityManager)
     {
         this.orders = orders;
         this.stops = stops;

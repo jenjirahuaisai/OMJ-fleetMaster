@@ -70,8 +70,8 @@ class OrderControllerTests
 
     private static OrderResponse order(OrderStatus status)
     {
-        AddressResponse groningen = new AddressResponse("Industrieweg", "10", "9723 AB", "Groningen", "NL");
-        AddressResponse zwolle = new AddressResponse("Stationsplein", "2", "8011 CW", "Zwolle", "NL");
+        AddressResponse groningen = new AddressResponse("Industrieweg", "10", "9723 AB", "Groningen", "NL", null, null);
+        AddressResponse zwolle = new AddressResponse("Stationsplein", "2", "8011 CW", "Zwolle", "NL", null, null);
         return new OrderResponse(7, "IKEA Zwolle", groningen, zwolle, "PALLETS", 2500,
                 LocalDateTime.of(2026, 12, 18, 8, 0), LocalDateTime.of(2026, 12, 18, 12, 0), status,
                 null, null, null, null, null, null, List.of());
